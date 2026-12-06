@@ -88,10 +88,20 @@ const LINE =
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-// The gate: 1 to 160 characters, one line, not only whitespace.
-// Spread into an array so the count is in code points, not UTF-16 units.
+// The gate: 1 to 160 characters, one line, not only whitespace, and no
+// control characters or stray leading/trailing space — the file must hold
+// exactly the one-line entry and nothing else. Spread into an array so the
+// count is in code points, not UTF-16 units.
 const codePoints = [...LINE].length;
-if (codePoints < 1 || codePoints > 160 || LINE.includes('\n') || !LINE.trim()) {
+const hasControl = [...LINE].some((ch) => ch.codePointAt(0) < 0x20 && ch !== '\t');
+if (
+  codePoints < 1 ||
+  codePoints > 160 ||
+  LINE.includes('\n') ||
+  !LINE.trim() ||
+  LINE !== LINE.trim() ||
+  hasControl
+) {
   console.error(`line fails the gate: ${codePoints} code points`);
   process.exit(1);
 }
